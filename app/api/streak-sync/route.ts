@@ -76,7 +76,8 @@ export async function POST(req: NextRequest) {
     // On load-only sync (no verse), only write the current month — previous months
     // are already marked from past syncs, so writing all of them is wasteful.
     const datesToWrite = communityVerse
-      ? merged
+      ? // Month tabs carry no year, so older dates would mark the wrong year's tab.
+        merged.filter((d) => d.slice(0, 4) === merged[merged.length - 1]!.slice(0, 4))
       : (() => {
           const now = new Date();
           const cy = now.getFullYear();

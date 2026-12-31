@@ -9,6 +9,8 @@ export function getDisplayStreak(state: Pick<StoredState, "streak_count" | "last
   const yesterday = toLocalDateString(new Date(Date.now() - 86400000));
   const last = state.last_submitted_at?.slice(0, 10) ?? null;
   if (!last) return 0;
+  // Streaks restart every 1 January.
+  if (last.slice(0, 4) !== today.slice(0, 4)) return 0;
   if (last === today) return state.streak_count;
   if (last === yesterday) return state.streak_count;
   return 0;
@@ -57,6 +59,7 @@ export function computeStreakAfterSubmit(
   const last = prev.last_submitted_at?.slice(0, 10) ?? null;
   if (last === todayStr) return prev.streak_count;
   if (!last || last < yesterdayStr) return 1;
+  if (last.slice(0, 4) !== todayStr.slice(0, 4)) return 1;
   if (last === yesterdayStr) return prev.streak_count + 1;
   return 1;
 }
