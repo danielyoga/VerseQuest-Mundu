@@ -37,6 +37,7 @@ export function mergeXpTotals(
 
 /**
  * Current streak = consecutive calendar days with a submission, ending at the latest submitted day.
+ * Never counts back past 1 January of that day's year.
  */
 export function recomputeStreakStatsFromDates(
   dates: string[]
@@ -46,7 +47,7 @@ export function recomputeStreakStatsFromDates(
     return { streak_count: 0, last_submitted_at: null };
   }
   const last = sorted[sorted.length - 1]!;
-  const set = new Set(sorted);
+  const set = new Set(sorted.filter((d) => d.slice(0, 4) === last.slice(0, 4)));
   let count = 0;
   const cursor = new Date(`${last}T12:00:00`);
   while (set.has(toLocalDateString(cursor))) {

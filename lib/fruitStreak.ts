@@ -12,7 +12,7 @@ export type FruitView = FruitStreakState & {
   fruitIndex: number;   // 0..8
   dayInFruit: number;   // 1..7 (0 when streak is 0)
   fruit: Fruit;
-  isBroken: boolean;    // last Amen was more than 1 day ago (or in the future)
+  isBroken: boolean;    // last Amen was more than 1 day ago, in another year, or in the future
   amenDoneToday: boolean;
 };
 
@@ -92,10 +92,14 @@ function toView(s: FruitStreakState, today: string): FruitView {
     fruitIndex,
     dayInFruit,
     fruit: FRUITS[fruitIndex],
-    isBroken: diff !== null && (diff > 1 || diff < 0),
+    isBroken: diff !== null && (diff > 1 || diff < 0 || isNewYear(s.lastAmenDate, today)),
     amenDoneToday: s.lastAmenDate === today,
   };
 }
+
+/** Streaks restart every 1 January. */
+const isNewYear = (last: string | null, today: string) =>
+  last !== null && last.slice(0, 4) !== today.slice(0, 4);
 
 export function getFruitState(phone: string, today: string): FruitView {
   return toView(load(phone), today);
@@ -109,9 +113,9 @@ export function recordAmen(phone: string, today: string): AmenResult {
     return { state: toView(prev, today), advanced: false, fruitCompleted: false, cycleCompleted: false, wasReset: false };
   }
 
-  // 2. Consecutive day → +1, otherwise (null, gap > 1, negative) → 1.
+  // 2. Consecutive day in the same year → +1, otherwise (null, gap > 1, negative, new year) → 1.
   const diff = prev.lastAmenDate ? daysBetween(prev.lastAmenDate, today) : null;
-  const consecutive = diff === 1;
+  const consecutive = diff === 1 && !isNewYear(prev.lastAmenDate, today);
   const streak = consecutive ? prev.streak + 1 : 1;
   const wasReset = !consecutive && prev.streak > 0;
 
